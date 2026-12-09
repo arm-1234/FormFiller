@@ -49,7 +49,8 @@
         'last name': { aliases: ['family name', 'surname', 'lname', 'legal last name'] },
         'preferred name': { aliases: ['preferred first name', 'nickname'] },
         'email': { aliases: ['e mail', 'email address', 'mail id', 'email id'] },
-        'phone': { aliases: ['mobile', 'mobile number', 'mobile no', 'cell', 'telephone', 'contact number', 'phone number', 'whatsapp', 'contact no', 'mobile code', 'phone with code', 'mobile with code'] },
+        'phone': { not: ['device', 'extension', 'type'], aliases: ['mobile', 'mobile number', 'mobile no', 'cell', 'telephone', 'contact number', 'phone number', 'whatsapp', 'contact no', 'mobile code', 'phone with code', 'mobile with code'] },
+        'phone type': { aliases: ['phone device type', 'device type'] },
         'country code': { aliases: ['dial code', 'isd code', 'calling code', 'phone code', 'country phone code', 'mobile country code', 'phone country code'] },
         'alternate phone': { aliases: ['alternate mobile', 'alternate number', 'alternative number', 'alternative mobile', 'secondary phone', 'alternate contact number', 'other phone'] },
         'date of birth': { aliases: ['dob', 'birth date', 'birthday', 'date birth'] },
@@ -77,7 +78,7 @@
         'expected ctc': { aliases: ['expected salary', 'salary expectation', 'salary expectations', 'expected compensation', 'expected package', 'desired salary', 'desired compensation'] },
         'notice period': { aliases: ['notice', 'how soon can join', 'joining time', 'earliest start', 'when can join', 'availability join', 'current notice period', 'notice period current'] },
         // education
-        'college': { aliases: ['university', 'institute', 'institution', 'college name', 'university name'] },
+        'college': { not: ['high', 'secondary'], aliases: ['university', 'institute', 'institution', 'college name', 'university name', 'school or university', 'school university', 'school name'] },
         'degree': { aliases: ['qualification', 'highest qualification', 'highest degree', 'education', 'highest education'] },
         'branch': { aliases: ['specialization', 'specialisation', 'major', 'stream', 'discipline', 'field study'] },
         'graduation year': { aliases: ['year graduation', 'passing year', 'year passing', 'batch', 'graduation date'] },
@@ -166,6 +167,8 @@
             } else if (firstKey && lastKey) {
                 out['full name'] = `${out[firstKey]} ${out[lastKey]}`.trim();
             }
+            // Workday asks for a phone device type; almost everyone means Mobile.
+            if (find('phone') && !find('phone type')) out['phone type'] = 'Mobile';
             return out;
         }
 

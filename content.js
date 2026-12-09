@@ -13,6 +13,7 @@
     const DEFAULT_SITES = [
         'greenhouse.io', 'lever.co', 'myworkdayjobs.com', 'ashbyhq.com',
         'smartrecruiters.com', 'workable.com', 'recruitee.com', 'breezy.hr', 'jobvite.com',
+        'myworkdaysite.com', 'icims.com', 'successfactors.com', 'successfactors.eu', 'taleo.net',
     ];
     const SKIP_INPUT_TYPES = new Set([
         'submit', 'button', 'hidden', 'image', 'reset', 'password', 'search',
@@ -22,6 +23,7 @@
     const NOT_RESUME_WORDS = /\b(cover|letter|photo|picture|transcript|portfolio|other)\b/i;
     const PLACEHOLDER = /^(select|choose|please select|pick|search|type|--|—|none selected|start typing)/i;
     const FIELD_SELECTOR = 'input, textarea, select, [role="combobox"], button[aria-haspopup="listbox"]';
+    const ON_WORKDAY = /(^|\.)(myworkdayjobs|myworkdaysite|myworkday|workday)\.com$/i.test(location.hostname);
     // Common spelling pairs so "Bangalore" finds "Bengaluru, Karnataka, India".
     const CITY_ALIASES = {
         bangalore: 'bengaluru', bengaluru: 'bangalore', bombay: 'mumbai', mumbai: 'bombay',
@@ -84,7 +86,9 @@
     function describe(el) {
         const attrs = ['aria-label', 'placeholder', 'name', 'id', 'data-name', 'data-field',
             'data-automation-id', 'title'];
-        return [...labelTexts(el), ...attrs.map(a => el.getAttribute(a)).filter(Boolean)];
+        // Workday calls the State field "countryRegion"; don't let that read as Country.
+        const values = attrs.map(a => el.getAttribute(a)).filter(Boolean).map(v => v.replace(/countryRegion/g, 'state'));
+        return [...labelTexts(el), ...values];
     }
 
     function isVisible(el) {
@@ -96,6 +100,8 @@
         if (el.tagName === 'TEXTAREA') return 'text';
         if (el.tagName !== 'INPUT') return 'button-combo';   // [role=combobox] div, listbox button
         if (el.getAttribute('role') === 'combobox' || el.getAttribute('aria-autocomplete') === 'list') return 'input-combo';
+        // Workday search prompts ("How did you hear about us?", country phone code)
+        if (el.getAttribute('data-automation-id') === 'searchBox' || el.getAttribute('data-uxi-widget-type') === 'selectinput') return 'input-combo';
         return 'text';
     }
 
@@ -244,6 +250,9 @@
     function comboIsEmpty(el, kind) {
         if (kind === 'input-combo') {
             if (el.value.trim()) return false;
+            // Workday multiselect: chosen items show as pills next to the search box
+            const wdField = el.closest('[data-automation-id^="formField"]');
+            if (wdField?.querySelector('[data-automation-id="selectedItem"]')) return false;
             const control = el.closest('[class*="control"], [class*="Control"]') || el.parentElement?.parentElement;
             const chosen = control?.querySelector('[class*="single-value"], [class*="singleValue"], [class*="multi-value"], [class*="multiValue"]');
             return !chosen || !text(chosen);
@@ -255,7 +264,11 @@
     function visibleOptions(el) {
         const ids = `${el.getAttribute('aria-controls') || ''} ${el.getAttribute('aria-owns') || ''}`.split(/\s+/).filter(Boolean);
         let opts = ids.flatMap(id => [...(document.getElementById(id)?.querySelectorAll('[role="option"]') || [])]);
-        if (!opts.length) opts = [...document.querySelectorAll('[role="option"], [id*="-option-"]')];
+        if (!opts.length) {
+            opts = [...document.querySelectorAll('[role="option"], [id*="-option-"], [data-automation-id="promptOption"], [data-automation-id="menuItem"]')];
+            // Workday nests a promptOption inside its role=option row: keep the row only.
+            opts = opts.filter(o => !opts.some(p => p !== o && p.contains(o)));
+        }
         return opts.filter(o => isVisible(o) && text(o) && o.getAttribute('aria-disabled') !== 'true');
     }
 
@@ -272,18 +285,53 @@
         el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
     }
 
-    async function fillCombo(el, kind, value, concept) {
-        if (!comboIsEmpty(el, kind)) return null;
+    function pressEnter(el) {
+        for (const type of ['keydown', 'keypress', 'keyup']) {
+            el.dispatchEvent(new KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+        }
+    }
+
+    function scrollParent(node) {
+        for (; node && node !== document.body; node = node.parentElement) {
+            const oy = getComputedStyle(node).overflowY;
+            if ((oy === 'auto' || oy === 'scroll') && node.scrollHeight > node.clientHeight + 4) return node;
+        }
+        return null;
+    }
+
+    async function fillCombo(el, kind, value, concept, data = {}) {
+        // Workday pre-selects the employer's country (e.g. United States), which
+        // then shows the wrong State list. Replace it with the user's country.
+        const wrongDefaultCountry = ON_WORKDAY && kind === 'button-combo' && concept === 'country'
+            && text(el) && bestOption([text(el)], value, concept) < 0;
+        if (!wrongDefaultCountry && !comboIsEmpty(el, kind)) return null;
         let typed = false;
         if (kind === 'input-combo') el.focus();
         realClick(el);
         let opts = await waitForOptions(el, 700);
         let i = bestOption(opts.map(text), value, concept);
 
+        if (i < 0 && kind === 'button-combo' && opts.length) {
+            // Long lists (countries) only render what's on screen: scroll to find it.
+            const scroller = scrollParent(opts[0].parentElement);
+            for (let n = 0; scroller && i < 0 && n < 40; n++) {
+                const before = scroller.scrollTop;
+                scroller.scrollTop += Math.max(scroller.clientHeight * 0.8, 50);
+                await sleep(120);
+                opts = visibleOptions(el);
+                i = bestOption(opts.map(text), value, concept);
+                if (scroller.scrollTop === before) break;
+            }
+        }
+
         if (i < 0 && kind === 'input-combo') {
             // Typeahead (e.g. location): type and wait for suggestions.
-            const query = concept === 'city' ? value.split(',')[0] : value;
+            // Phone-code pickers list countries ("India (+91)"), so search by country.
+            const query = concept === 'city' ? value.split(',')[0]
+                : concept === 'country code' && data.country ? String(data.country)
+                    : value;
             setNativeValue(el, query, { blur: false });
+            if (ON_WORKDAY) pressEnter(el); // Workday searches only on Enter
             typed = true;
             opts = await waitForOptions(el, 2000);
             i = bestOption(opts.map(text), value, concept);
@@ -292,6 +340,7 @@
                 const alt = CITY_ALIASES[norm(query)];
                 if (alt) {
                     setNativeValue(el, alt, { blur: false });
+                    if (ON_WORKDAY) pressEnter(el);
                     opts = await waitForOptions(el, 2000);
                     i = bestOption(opts.map(text), alt, concept);
                 }
@@ -364,10 +413,18 @@
 
     // ------------------------------------------------------------ résumé upload
     function isResumeInput(input) {
-        const words = [...describe(input), text(input.closest('div, section, fieldset'))?.slice(0, 200)].join(' ');
-        if (!RESUME_WORDS.test(words)) return false;
-        // Skip "Cover letter" inputs that sit next to the résumé one.
-        return !NOT_RESUME_WORDS.test(describe(input).join(' '));
+        const own = describe(input).join(' ');
+        if (NOT_RESUME_WORDS.test(own)) return false; // "Cover letter" input next to the résumé one
+        if (RESUME_WORDS.test(own)) return true;
+        // Otherwise the nearest heading decides. Workday hides the input a few
+        // levels below its "Resume/CV" section title.
+        let node = input.parentElement;
+        for (let i = 0; node && i < 6; i++, node = node.parentElement) {
+            const t = (text(node) || '').slice(0, 300);
+            if (RESUME_WORDS.test(t)) return true;
+            if (NOT_RESUME_WORDS.test(t)) return false;
+        }
+        return false;
     }
 
     function attachResume(input, resume) {
@@ -405,6 +462,8 @@
         if (!Object.keys(settings.data).length && !settings.resume) return { filled: 0 };
 
         const matcher = new FieldMatcher(settings.data);
+        const countryKey = Object.keys(matcher.data).find(k => FieldMatcher.conceptOf(k) === 'country');
+        const countryValue = countryKey ? matcher.data[countryKey] : '';
         const filled = [];
         let resumeAttached = false;
 
@@ -427,7 +486,7 @@
             try {
                 if (kind === 'select') res = fillSelect(el, value, match.concept);
                 else if (kind === 'text') res = fillText(el, value);
-                else res = await fillCombo(el, kind, value, match.concept);
+                else res = await fillCombo(el, kind, value, match.concept, { country: countryValue });
             } catch (e) {
                 console.warn('FormFiller: could not fill', describe(el)[0], e);
             }

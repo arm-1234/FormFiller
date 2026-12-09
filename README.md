@@ -38,6 +38,18 @@ A Chrome extension that fills job application forms with your saved details and 
 3. Under **Auto-fill sites**, check the list and use **Add this site** for any other job portals you use.
 4. Open a job application. Filled fields flash green, and a toast offers **Undo**.
 
+### Workday
+
+Workday needs a free account per company. FormFiller fills your email on the sign-up page, but you type the password. The best route is:
+
+1. Choose **Autofill with Resume**. Workday reads your résumé and fills in your work history, education and their dates. FormFiller does not fill repeating sections like these.
+2. On every step (My Information, Application Questions, …), FormFiller fills only the fields that are still empty: name, address, phone (device type defaults to *Mobile*, so add a `phone_type` key to change it), *How did you hear about us*, *Previously worked here* and the Yes/No questions. It also replaces the default Country with yours, because Workday shows the State list for whatever Country is selected.
+3. Check each page and click **Save and Continue** yourself. FormFiller never submits anything.
+
+### Company careers pages
+
+Many company sites embed Greenhouse, Lever or Workday. Those forms auto-fill as usual. For any other site, press **Fill Form Now** or **Alt+Shift+F**. If you use a site often, open the popup there and click **Add this site**.
+
 ## 🧪 Tests
 
 - Matcher (macOS):
