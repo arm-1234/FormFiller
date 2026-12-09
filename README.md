@@ -1,40 +1,51 @@
-# 🚀 FormFiller Extension
+# 🚀 FormFiller
 
-**Empower your job search.** a  browser extension that automatically fills job application forms on ANY website (LinkedIn, Indeed, Naukri, etc.).
+A Chrome extension that fills job application forms with your saved details and attaches your résumé. It works on Greenhouse, Lever, Workday, Ashby and most other sites.
 
 ## ✨ Features
 
-- **Universal Support**: Works on any job site.
-- **Auto-Detection**: Fills forms immediately when they load.
-- **Smart Matching**:
-    - Case-insensitive (e.g., `EMAIL` = `email`)
-    - Ignores noise (e.g., `Name*`, `Phone (Optional)`)
-    - Handles SPAs and modern web apps.
+- **Auto-fill on job sites.** Forms on the sites in your list fill by themselves, including forms that appear step by step. On any other site, click **Fill Form Now** or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>.
+- **Built from real forms.** The field names and wording come from real Greenhouse and Lever applications plus Workday, Ashby, Naukri and campus forms (see [docs/field-research.md](docs/field-research.md)). It knows that *Full name*, *First/Last name*, *Legal first name* and *Surname* are all your name, and that *Pincode*, *PIN code*, *Postal code* and *ZIP* are the same field.
+- **Yes/No questions.** Work authorisation, visa sponsorship, relocation, "worked here before?" and 18+ are answered from your saved answers, as radio buttons or dropdowns.
+- **Custom dropdowns.** Handles Greenhouse/Ashby-style comboboxes, Workday-style dropdowns, and location typeaheads (it finds "Bengaluru" when you saved "Bangalore").
+- **Value conversion.** Notice period `30 days` becomes `30` for "(In days)" fields or "1 month" in a dropdown. CTC `12` becomes `1200000` when the form asks for INR. Phone gets `+91` when the label asks for a code, and dates are converted for date pickers.
+- **Résumé upload.** Save your PDF once and it's attached to résumé/CV fields. Cover-letter fields are skipped.
+- **Safe by default.** It never overwrites what's already there. It never touches passwords or checkboxes, or fields like *Preferred name*, *Alternate phone*, *Permanent address* or *Emergency contact* unless you saved a value for them.
+- **Undo.** The toast and the popup both have an Undo button. Custom dropdowns can't be undone automatically.
 
 ## 📥 Installation
 
-1. **Clone/Download** this repository.
-2. Open **Chrome** and go to `chrome://extensions/`.
-3. Enable **Developer mode** (top right toggle).
-4. Click **Load unpacked**.
-5. Select this folder.
+1. Clone or download this repository.
+2. Open `chrome://extensions/` and turn on **Developer mode**.
+3. Click **Load unpacked** and select this folder.
 
-That's it! The extension "FormFiller" is now installed.
+## 🚦 Quick start
 
-## 🚦 Quick Start
+1. Add your details. The quickest way is to edit [`sample-profile.json`](sample-profile.json) and click **Import JSON** in the popup (empty values are skipped). You can also add keys one by one in the popup. Supported keys:
 
-### 1. Add Your Data
-- Click the extension icon in your toolbar.
-- Add your details (Key -> Value):
-    - `name` -> Your Name
-    - `email` -> your@email.com
-    - `phone` -> 1234567890
-    - `linkedin` -> linkedin.com/in/you
-    - ...and any other field!
+   | Group | Keys |
+   |---|---|
+   | Personal | `name`, `preferred_name`, `email`, `phone`, `country_code`, `alternate_phone`, `date_of_birth`, `gender`, `father_name` |
+   | Address | `address_line1`, `address_line2`, `city`, `state`, `country`, `pincode` |
+   | Links | `linkedin`, `github`, `portfolio`, `twitter`, `leetcode` |
+   | Work | `current_company`, `current_title`, `experience`, `current_ctc`, `expected_ctc` (in lakhs), `notice_period` |
+   | Education | `college`, `degree`, `branch`, `graduation_year`, `cgpa`, `class_10_percent`, `class_12_percent` |
+   | Yes/No answers | `authorized_to_work`, `needs_sponsorship`, `willing_to_relocate`, `worked_here_before`, `over_18`, `source` |
+   | Long text | `skills`, `summary` |
 
-### 2. Apply for Jobs!
-- Visit any job site.
-- The extension will automatically detect fields and fill them.
-- Filled fields will flash **green**.
+   Any other key works too: it fills fields whose label contains all of the key's words. **Export JSON** saves a backup.
+2. Under **Résumé**, choose your PDF (max 4 MB).
+3. Under **Auto-fill sites**, check the list and use **Add this site** for any other job portals you use.
+4. Open a job application. Filled fields flash green, and a toast offers **Undo**.
 
-*Happy Job Hunting!* 🎯
+## 🧪 Tests
+
+- Matcher (macOS):
+  ```bash
+  cat field-matcher.js tests/matcher.test.js > /tmp/t.js && osascript -l JavaScript /tmp/t.js
+  ```
+- Filling in a real page: open `tests/form-test.html` in Chrome. It shows PASS/FAIL for each field.
+
+## 🔒 Privacy
+
+Your data and résumé are stored only in your browser (`chrome.storage.local`). Nothing is sent anywhere.

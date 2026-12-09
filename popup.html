@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FormFill</title>
+    <title>FormFiller</title>
     <style>
         * {
             margin: 0;
@@ -264,6 +264,51 @@
             font-size: 13px;
         }
 
+        .row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .row .btn {
+            flex: 1;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #777;
+            text-align: center;
+        }
+
+        kbd {
+            background: #f1f3f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-size: 11px;
+        }
+
+        .resume-info {
+            font-size: 13px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font: 12px/1.5 ui-monospace, Menlo, monospace;
+            margin-bottom: 10px;
+            resize: vertical;
+        }
+
         .footer {
             background: #f8f9fa;
             padding: 12px 20px;
@@ -277,7 +322,7 @@
 
 <body>
     <div class="header">
-        <h1>🚀 FormFill</h1>
+        <h1>🚀 FormFiller</h1>
         <p>Auto-fill job applications</p>
     </div>
 
@@ -296,7 +341,34 @@
                 </label>
             </div>
 
-            <button class="btn btn-primary" id="fillNowBtn">Fill Form Now</button>
+            <div class="row">
+                <button class="btn btn-primary" id="fillNowBtn">Fill Form Now</button>
+                <button class="btn btn-secondary" id="undoBtn">Undo</button>
+            </div>
+            <p class="hint">Shortcut: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (change it at chrome://extensions/shortcuts)</p>
+        </div>
+
+        <!-- Resume Section -->
+        <div class="section">
+            <div class="section-title">Résumé</div>
+            <div id="resumeInfo" class="resume-info">No résumé saved</div>
+            <input type="file" id="resumeFile" accept=".pdf,.doc,.docx,application/pdf" hidden>
+            <div class="row">
+                <button class="btn btn-primary" id="resumeUploadBtn">Choose file</button>
+                <button class="btn btn-secondary" id="resumeRemoveBtn">Remove</button>
+            </div>
+            <p class="hint">Attached automatically to résumé / CV upload fields. Max 4 MB.</p>
+        </div>
+
+        <!-- Auto-fill Sites Section -->
+        <div class="section">
+            <div class="section-title">Auto-fill sites</div>
+            <p class="hint" style="text-align:left;margin-bottom:8px">Forms on these sites fill by themselves. Everywhere else, use the button or shortcut.</p>
+            <textarea id="sitesInput" spellcheck="false"></textarea>
+            <div class="row">
+                <button class="btn btn-primary" id="saveSitesBtn">Save sites</button>
+                <button class="btn btn-secondary" id="addCurrentSiteBtn">Add this site</button>
+            </div>
         </div>
 
         <!-- Data Management Section -->
@@ -318,12 +390,18 @@
             </div>
 
             <button class="btn btn-primary" id="addDataBtn">Add Field</button>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+            <div class="row">
+                <button class="btn btn-secondary" id="importBtn">Import JSON</button>
+                <button class="btn btn-secondary" id="exportBtn">Export JSON</button>
+            </div>
+            <p class="hint" style="margin-bottom:10px">JSON format: <code>{"name": "…", "email": "…"}</code>. Import adds to / updates your data.</p>
             <button class="btn btn-secondary" id="clearAllBtn">Clear All Data</button>
         </div>
     </div>
 
     <div class="footer">
-        FormFill v1.0 - Case-insensitive matching
+        FormFiller v1.2
     </div>
 
     <script src="popup.js"></script>

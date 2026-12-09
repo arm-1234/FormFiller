@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "name": "FormFiller",
-    "version": "1.0.0",
-    "description": "Automatically fill job application forms with your stored data using intelligent field matching",
+    "version": "1.2.0",
+    "description": "Fills job application forms with your saved details and résumé: automatically on job sites you pick, or with one click.",
     "permissions": [
         "storage",
         "activeTab",
@@ -13,7 +13,6 @@
     ],
     "action": {
         "default_popup": "popup.html",
-        "_comment_1": "TOOLBAR ICON - Change icon paths here",
         "default_icon": {
             "16": "icons/form.png",
             "48": "icons/form2.png",
@@ -35,5 +34,13 @@
             "run_at": "document_idle",
             "all_frames": true
         }
-    ]
+    ],
+    "commands": {
+        "fill-form": {
+            "suggested_key": {
+                "default": "Alt+Shift+F"
+            },
+            "description": "Fill the form on this page"
+        }
+    }
 }

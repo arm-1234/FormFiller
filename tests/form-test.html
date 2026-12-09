@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>FormFiller test page</title>
+<style>
+  body { font: 14px system-ui, sans-serif; max-width: 760px; margin: 24px auto; }
+  form > div { margin: 10px 0; }
+  label, .application-label { display: block; font-weight: 600; }
+  [role=listbox] { border: 1px solid #ccc; max-width: 320px; }
+  [role=option] { padding: 4px 8px; cursor: pointer; }
+  #out { background: #f6f8fa; padding: 12px; white-space: pre-wrap; }
+  .pass { color: #15803d; } .fail { color: #b91c1c; font-weight: 700; }
+</style>
+</head>
+<body>
+<h2>FormFiller test page</h2>
+<p>Open this file in Chrome. It runs the real <code>field-matcher.js</code> + <code>content.js</code> on the form below with sample data and prints PASS/FAIL. Your saved extension data is not used.</p>
+<pre id="out">Running…</pre>
+
+<form id="f">
+  <!-- Greenhouse-style -->
+  <div><label for="fn">First Name *</label><input id="fn" name="first_name"></div>
+  <div><label>Last Name<input name="last_name"></label></div>
+  <div><label for="pfn">Preferred First Name</label><input id="pfn" name="preferred_name"></div>
+  <div><div>Email (required)</div><div><input type="email" name="q_88123"></div></div>
+  <div><label for="mob">Mobile (+Code)</label><input id="mob"></div>
+  <div><label for="alt">Alternate phone</label><input id="alt"></div>
+  <div><label for="emp">Who is your current or previous employer?</label><input id="emp" name="question_1"></div>
+  <div><label for="cn">Company name</label><input id="cn"></div>
+  <div><label for="li">LinkedIn Profile</label><input id="li" name="question_2"></div>
+  <div><label for="pw">Password</label><input type="password" id="pw"></div>
+  <div><label for="pre">Phone</label><input id="pre" value="999"></div>
+  <div><label for="hid">Name</label><input id="hid" style="display:none"></div>
+
+  <!-- Indian company / campus style -->
+  <div><label for="fa">Father's Name</label><input id="fa"></div>
+  <div><label for="dob">Date of Birth</label><input type="date" id="dob"></div>
+  <div><label for="a1">Address Line 1</label><input id="a1"></div>
+  <div><label for="a2">Address Line 2</label><input id="a2"></div>
+  <div><label for="pin">Pincode</label><input id="pin"></div>
+  <div><label for="ppin">Permanent city pin code</label><input id="ppin"></div>
+  <div><label for="npd">Notice Period (In days)</label><input id="npd"></div>
+  <div><label for="ctc">Current CTC (in INR)</label><input type="number" id="ctc"></div>
+  <div><label for="ectc">Expected Compensation (Yearly)</label><input id="ectc"></div>
+  <div><label for="exp">Total Years of experience</label><input id="exp"></div>
+  <div><label for="np">What is the notice period in your current employment?</label>
+    <select id="np"><option value="">Select...</option><option>Immediate</option><option>Less than 1 month</option><option>1 month</option><option>2 months</option><option>3 months</option></select></div>
+  <div><label for="cc">Country code</label><select id="cc"><option value="">--</option><option value="us">United States (+1)</option><option value="in">India (+91)</option></select></div>
+
+  <!-- Greenhouse native Yes/No select -->
+  <div><label for="sp">Will you now or in the future require company sponsorship to retain or extend your work authorization?</label>
+    <select id="sp"><option value="">Select...</option><option value="1">Yes</option><option value="0">No</option></select></div>
+  <div><label for="priv">Please confirm receipt of the above linked Global Data Privacy Notice</label>
+    <select id="priv"><option value="">Select...</option><option>Yes</option><option>No</option></select></div>
+
+  <!-- React-select style combobox (new Greenhouse UI) -->
+  <div><label for="auth">Are you legally authorized to work in the country where the job is located?</label>
+    <div class="select__control"><div class="select__value"></div><input id="auth" role="combobox" aria-autocomplete="list" aria-controls="auth-lb"></div>
+    <div id="auth-lb" role="listbox" hidden></div></div>
+
+  <!-- Workday style listbox button -->
+  <div><label for="src">How Did You Hear About Us?</label>
+    <button id="src" type="button" aria-haspopup="listbox" aria-controls="src-lb">Select One</button>
+    <ul id="src-lb" role="listbox" hidden></ul></div>
+
+  <!-- Location typeahead -->
+  <div><label for="loc">Location</label><input id="loc" role="combobox" aria-autocomplete="list" aria-controls="loc-lb">
+    <div id="loc-lb" role="listbox" hidden></div></div>
+
+  <!-- Lever style radio "cards" -->
+  <div class="application-question"><div class="application-label">Are you willing to relocate to Bangalore? ✱</div>
+    <div class="application-field"><ul>
+      <li><label><input type="radio" name="cards[a][field0]" value="Yes"> Yes</label></li>
+      <li><label><input type="radio" name="cards[a][field0]" value="No"> No</label></li>
+    </ul></div></div>
+  <div class="application-question"><div class="application-label">Have you ever been employed by Stripe or a Stripe affiliate?</div>
+    <div class="application-field"><ul>
+      <li><label><input type="radio" name="cards[b][field0]" value="Yes"> Yes</label></li>
+      <li><label><input type="radio" name="cards[b][field0]" value="No"> No</label></li>
+    </ul></div></div>
+  <div class="application-question"><div class="application-label">Gender</div>
+    <div class="application-field"><ul>
+      <li><label><input type="radio" name="cards[c][field0]" value="Male"> Male</label></li>
+      <li><label><input type="radio" name="cards[c][field0]" value="Female"> Female</label></li>
+    </ul></div></div>
+  <div><label for="agree">I agree to the privacy policy</label><input type="checkbox" id="agree" value="on"></div>
+
+  <!-- Files -->
+  <div><label for="rf">Resume/CV</label><input type="file" id="rf" accept=".pdf,.doc"></div>
+  <div><label for="cl">Cover letter</label><input type="file" id="cl" accept=".pdf"></div>
+</form>
+
+<script>
+// ---- fake widgets that behave like the real ones (open on click, options with role=option)
+function renderOptions(listbox, items, onPick) {
+  listbox.replaceChildren(...items.map(t => {
+    const o = document.createElement(listbox.tagName === 'UL' ? 'li' : 'div');
+    o.setAttribute('role', 'option'); o.textContent = t;
+    o.addEventListener('click', () => { onPick(t); listbox.hidden = true; });
+    return o;
+  }));
+  listbox.hidden = items.length === 0;
+}
+// react-select-like: input stays empty, chosen value shows in a sibling div
+const auth = document.getElementById('auth');
+auth.addEventListener('mousedown', () => renderOptions(document.getElementById('auth-lb'), ['Yes', 'No'],
+  t => { auth.parentElement.querySelector('.select__value').innerHTML = `<div class="select__single-value">${t}</div>`; }));
+// Workday-like button
+const src = document.getElementById('src');
+src.addEventListener('click', () => renderOptions(document.getElementById('src-lb'), ['Job Board', 'LinkedIn', 'Employee Referral'],
+  t => { src.textContent = t; }));
+// location typeahead: suggestions only after typing
+const loc = document.getElementById('loc');
+const CITIES = ['Bengaluru, Karnataka, India', 'Bengaluru Rural, Karnataka, India', 'Mumbai, Maharashtra, India'];
+loc.addEventListener('input', () => {
+  const q = loc.value.toLowerCase();
+  renderOptions(document.getElementById('loc-lb'), q ? CITIES.filter(c => c.toLowerCase().includes(q)) : [],
+    t => { loc.value = t; });
+});
+
+// ---- stub of the chrome APIs the content script uses
+const store = {
+  formfillData: {
+    name: 'Md Arman Ansari', email: 'me@example.com', phone: '6000000000', country_code: '+91',
+    father_name: 'Father Name', date_of_birth: '21/05/2003', address_line1: '12 MG Road', address_line2: 'Near Park',
+    pincode: '560001', city: 'Bangalore', current_company: 'Allen Digital', linkedin: 'linkedin.com/in/armsri',
+    current_ctc: '12', expected_ctc: '20', experience: '1.7 years', notice_period: '30 days',
+    authorized_to_work: 'Yes', needs_sponsorship: 'No', willing_to_relocate: 'Yes', worked_here_before: 'No',
+    source: 'LinkedIn',
+  },
+  autoFillEnabled: true, autoFillSites: ['example.com'],
+  resume: { name: 'resume.pdf', type: 'application/pdf', size: 3, data: btoa('PDF') },
+};
+let listener;
+window.chrome = {
+  storage: { local: { get: async () => store } },
+  runtime: { onMessage: { addListener: l => listener = l }, sendMessage: () => Promise.resolve() },
+};
+</script>
+<script src="../field-matcher.js"></script>
+<script src="../content.js"></script>
+<script>
+const results = [];
+const check = (name, got, want) => results.push({ ok: got === want, line: `${got === want ? 'PASS' : 'FAIL'} ${name}: got ${JSON.stringify(got)}${got === want ? '' : ' want ' + JSON.stringify(want)}` });
+const $ = id => document.getElementById(id);
+const v = id => $(id).value;
+const radio = name => document.querySelector(`input[name="${name}"]:checked`)?.value ?? null;
+
+listener({ type: 'FILL_FORM' }, {}, res => {
+  check('first name', v('fn'), 'Md Arman');
+  check('last name (wrapping label)', document.querySelector('[name=last_name]').value, 'Ansari');
+  check('preferred first name empty', v('pfn'), '');
+  check('email (nearby text)', document.querySelector('[name=q_88123]').value, 'me@example.com');
+  check('mobile with code', v('mob'), '+91 6000000000');
+  check('alternate phone empty', v('alt'), '');
+  check('current or previous employer', v('emp'), 'Allen Digital');
+  check('company name', v('cn'), 'Allen Digital');
+  check('linkedin', v('li'), 'linkedin.com/in/armsri');
+  check('password empty', v('pw'), '');
+  check('prefilled kept', v('pre'), '999');
+  check('hidden skipped', v('hid'), '');
+  check("father's name", v('fa'), 'Father Name');
+  check('dob dd/mm/yyyy -> date input', v('dob'), '2003-05-21');
+  check('address line 1', v('a1'), '12 MG Road');
+  check('address line 2', v('a2'), 'Near Park');
+  check('pincode', v('pin'), '560001');
+  check('permanent pincode empty', v('ppin'), '');
+  check('notice in days', v('npd'), '30');
+  check('ctc in INR (12 LPA)', v('ctc'), '1200000');
+  check('expected compensation', v('ectc'), '20');
+  check('experience number', v('exp'), '1.7');
+  check('notice bucket select', $('np').selectedOptions[0].text, '1 month');
+  check('country code select', v('cc'), 'in');
+  check('sponsorship select', $('sp').selectedOptions[0].text, 'No');
+  check('privacy notice untouched', v('priv'), '');
+  check('react combobox (authorized)', document.querySelector('.select__single-value')?.textContent ?? null, 'Yes');
+  check('workday button (source)', $('src').textContent, 'LinkedIn');
+  check('location typeahead (Bangalore -> Bengaluru)', v('loc'), 'Bengaluru, Karnataka, India');
+  check('radio relocate', radio('cards[a][field0]'), 'Yes');
+  check('radio worked here before', radio('cards[b][field0]'), 'No');
+  check('radio gender untouched', radio('cards[c][field0]'), null);
+  check('checkbox untouched', $('agree').checked, false);
+  check('resume attached', $('rf').files[0]?.name ?? null, 'resume.pdf');
+  check('cover letter empty', $('cl').files.length, 0);
+
+  let undone; listener({ type: 'UNDO_FILL' }, {}, r => undone = r);
+  check('undo restores text', v('fn'), '');
+  check('undo restores radio', radio('cards[a][field0]'), null);
+
+  const out = $('out');
+  const fails = results.filter(r => !r.ok).length;
+  out.replaceChildren(...results.map(r => Object.assign(document.createElement('div'), { className: r.ok ? 'pass' : 'fail', textContent: r.line })));
+  out.prepend(Object.assign(document.createElement('h3'), { textContent: fails ? `${fails} of ${results.length} FAILED` : `ALL ${results.length} PASSED`, className: fails ? 'fail' : 'pass' }));
+  document.title = fails ? `FAIL ${fails}` : 'PASS';
+});
+</script>
+</body>
+</html>
