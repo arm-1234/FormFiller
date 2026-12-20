@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "FormFiller",
     "version": "1.3.0",
-    "description": "Fills job application forms with your saved details and résumé: automatically on job sites you pick, or with one click.",
+    "description": "Autofills job applications and attaches your saved résumé.",
     "permissions": [
         "storage",
         "activeTab",
